@@ -2,7 +2,10 @@
   "name": "ruma-site",
   "private": true,
   "scripts": {
-    "test": "node tests/cart.cjs && node tests/menu.cjs && node tests/navigation.cjs && node tests/performance.cjs"
+    "test": "node tests/cart.cjs && node tests/menu.cjs && node tests/navigation.cjs && node tests/performance.cjs",
+    "build": "node scripts/build-site.cjs",
+    "preview": "npm run build && npx --yes wrangler@4.155.0 deploy --name ruma-preview",
+    "deploy": "npm run build && npx --yes wrangler@4.155.0 deploy"
   },
   "devDependencies": {
     "playwright": "1.62.1"

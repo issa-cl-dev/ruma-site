@@ -141,7 +141,14 @@ python3 -m http.server 8734
 
 Сайт опубликован на https://ruma.geraevinc.workers.dev/ruma-site/. GitHub Pages публикует страницы перехода для прежних ссылок. Сборка переходов — `node scripts/build-redirects.cjs`.
 
-Публикация файлов в Cloudflare сейчас выполняется отдельно от слияния в GitHub. После правок меню нужно загрузить обновлённые файлы в Worker `ruma`.
+Публикация в Cloudflare выполняется отдельно от GitHub (отправка кода сайт не обновляет):
+
+```bash
+npm run preview   # пробный адрес ruma-preview, живой сайт не меняется
+npm run deploy    # живой сайт (Worker ruma) — только после проверки предпросмотра
+```
+
+Настройки — `wrangler.jsonc`, код Worker — `cloudflare/worker.js`.
 
 ## Загрузка страниц
 
