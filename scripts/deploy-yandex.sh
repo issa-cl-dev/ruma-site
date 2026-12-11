@@ -21,7 +21,7 @@ ENDPOINT="https://storage.yandexcloud.net"
 PROFILE="${AWS_PROFILE:-ruma}"
 
 # Файлы сайта из git, без служебных: проверки, скрипты, настройки, описание.
-FILES=$(git ls-files | grep -vE '^(\.|tests/|scripts/|package(-lock)?\.json$|README\.md$|vercel\.json$)')
+FILES=$(git -c core.quotePath=false ls-files | grep -vE '^(\.|tests/|scripts/|redirect-worker/|package(-lock)?\.json$|.*\.md$|vercel\.json$)')
 
 type_of() {
   case "$1" in
