@@ -139,16 +139,19 @@ python3 -m http.server 8734
 
 ## Рабочий адрес
 
-Сайт опубликован на https://ruma.geraevinc.workers.dev/ruma-site/. GitHub Pages публикует страницы перехода для прежних ссылок. Сборка переходов — `node scripts/build-redirects.cjs`.
+Сайт опубликован на **https://ruma-site.ru** — Yandex Object Storage + Cloud DNS + сертификат Let's Encrypt. Подробности переезда — `ПЕРЕЕЗД-ЯНДЕКС.md`.
 
-Публикация в Cloudflare выполняется отдельно от GitHub (отправка кода сайт не обновляет):
+Публикация выполняется отдельно от GitHub (отправка кода сайт не обновляет):
 
 ```bash
-npm run preview   # пробный адрес ruma-preview, живой сайт не меняется
-npm run deploy    # живой сайт (Worker ruma) — только после проверки предпросмотра
+./scripts/deploy-yandex.sh ruma-site.ru --upload   # загрузить файлы в бакет
 ```
 
-Настройки — `wrangler.jsonc`, код Worker — `cloudflare/worker.js`.
+Ключи доступа — из профиля AWS CLI «ruma» (`aws configure --profile ruma`). Смена домена: `./scripts/set-domain.sh <домен>`.
+
+Старый адрес `ruma.geraevinc.workers.dev` обслуживает Worker «ruma» (`redirect-worker/`): короткий 301 на ruma-site.ru, проходит через ограничение Cloudflare в России. Обновление Worker: `cd redirect-worker && npx wrangler deploy`.
+
+GitHub Pages публикует страницы перехода для прежних ссылок. Сборка переходов — `node scripts/build-redirects.cjs`.
 
 ## Загрузка страниц
 
@@ -156,4 +159,4 @@ npm run deploy    # живой сайт (Worker ruma) — только посл�
 
 Карточки роллов используют версии фото шириной 320 и 640 пикселей. Исходные кадры остаются для галереи. Второй кадр карточки загружается при наведении мышью, галерея загружает крупные фото при открытии блюда. При замене фотографии необходимо обновить обе уменьшенные версии.
 
-Для гостей в России доступ к Cloudflare может зависеть от оператора. Оптимизация файлов не устраняет сетевые ограничения хостинга. Перенос на Timeweb требует выбора действующего домена и доступа к аккаунту.
+Сайт находится на хостинге в России (Yandex Object Storage), доступ к нему не зависит от оператора.
