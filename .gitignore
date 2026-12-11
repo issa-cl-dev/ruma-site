@@ -2,4 +2,6 @@ node_modules/
 
 _pages/
 dist/
+
+# Состояние Wrangler (аккаунт, кеш деплоя)
 .wrangler/

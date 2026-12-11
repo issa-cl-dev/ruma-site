@@ -1,0 +1,6 @@
+# Новая версия Worker «ruma»: только переадресация, без файлов сайта.
+# Прежняя версия остаётся в истории Cloudflare, её можно вернуть: npx wrangler rollback
+name = "ruma"
+main = "index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true

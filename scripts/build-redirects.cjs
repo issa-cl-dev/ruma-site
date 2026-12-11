@@ -3,7 +3,7 @@ const path = require("node:path");
 fs.mkdirSync("_pages", { recursive: true });
 for (const name of ["index.html", "menu.html", "rolls.html", "404.html"]) {
   const page = name === "404.html" ? "index.html" : name;
-  const target = "https://ruma.geraevinc.workers.dev/ruma-site/" + page;
+  const target = "https://ruma-site.ru/" + page;
   const html = '<!doctype html><html lang="ru"><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta http-equiv="refresh" content="0;url=' + target + '">' +
