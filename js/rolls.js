@@ -1,4 +1,4 @@
-/* Роллы: карточки с фото и окно блюда (два кадра, полный состав, кнопка «В заказ»).
+/* Фотографии меню: карточки роллов и общее окно блюда с одним или двумя кадрами.
    Подключается после cart.js. Любой элемент с data-rolls="featured" (подборка на главной)
    или data-rolls="all" (вкладка общего меню) заполняется карточками из MENU.rolls. */
 window.RumaRolls = (function () {
@@ -11,19 +11,24 @@ window.RumaRolls = (function () {
     return String(price).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽";
   }
 
-  function photo(item, detail) {
-    return "img/rolls/" + item.photo + (detail ? "-detail" : "") + ".webp";
+  function photo(group, item, detail) {
+    return "img/" + group + "/" + item.photo + (detail ? "-detail" : "") + ".webp";
+  }
+
+  function photoCount(item) {
+    return item.photoCount === 1 ? 1 : 2;
   }
 
   /* ---------- карточка ---------- */
   function card(ci, ii, item) {
     var attrs = 'data-group="' + GROUP + '" data-ci="' + ci + '" data-ii="' + ii + '"';
+    var src = photo(GROUP, item);
     return '<article class="roll-card">' +
       '<button class="roll-card__open" type="button" ' + attrs + ' aria-haspopup="dialog" ' +
         'aria-label="' + esc(item.name) + ' — фото и состав">' +
         '<span class="roll-card__media">' +
-          '<img class="roll-card__img" src="' + photo(item).replace(".webp", "-640.webp") + '" srcset="' + photo(item).replace(".webp", "-320.webp") + ' 320w, ' + photo(item).replace(".webp", "-640.webp") + ' 640w" sizes="(max-width: 760px) 50vw, 320px" alt="' + esc(item.name) + '" width="1000" height="1250" loading="lazy">' +
-          '<img class="roll-card__img roll-card__img--alt" data-src="' + photo(item, true) + '" alt="" aria-hidden="true" width="1000" height="1250" loading="lazy">' +
+          '<img class="roll-card__img" src="' + src.replace(".webp", "-640.webp") + '" srcset="' + src.replace(".webp", "-320.webp") + ' 320w, ' + src.replace(".webp", "-640.webp") + ' 640w" sizes="(max-width: 760px) 50vw, 320px" alt="' + esc(item.name) + '" width="1200" height="1200" loading="lazy" decoding="async">' +
+          (photoCount(item) > 1 ? '<img class="roll-card__img roll-card__img--alt" data-src="' + photo(GROUP, item, true) + '" alt="" aria-hidden="true" width="1200" height="1200" loading="lazy" decoding="async">' : "") +
         "</span>" +
         '<span class="roll-card__body">' +
           '<span class="roll-card__name">' + esc(item.name) + "</span>" +
@@ -52,7 +57,7 @@ window.RumaRolls = (function () {
     el.innerHTML = rows.map(function (r) { return card(r.ci, r.ii, r.item); }).join("");
   }
 
-  /* ---------- окно блюда ---------- */
+  /* ---------- общее окно фотографий ---------- */
   var dlg = document.createElement("div");
   dlg.className = "overlay";
   dlg.id = "roll-dialog";
@@ -67,8 +72,8 @@ window.RumaRolls = (function () {
         '<button class="dialog__close" type="button" data-close aria-label="Закрыть">✕</button>' +
       "</header>" +
       '<div class="sheet__body">' +
-        '<div class="gallery" id="roll-gallery" role="group" aria-label="Фото блюда"></div>' +
-        '<div class="gallery__dots" id="roll-dots" aria-hidden="true"><i class="is-on"></i><i></i></div>' +
+        '<div class="gallery" id="roll-gallery" role="region" aria-roledescription="карусель" aria-label="Фотографии блюда" tabindex="0"></div>' +
+        '<div class="gallery__dots" id="roll-dots" aria-label="Выбор фотографии"></div>' +
         '<h4 class="roll-comp__label">Состав</h4>' +
         '<p class="roll-comp" id="roll-comp"></p>' +
       "</div>" +
@@ -80,33 +85,90 @@ window.RumaRolls = (function () {
   RumaCart.registerOverlay(dlg);
 
   var gallery = document.getElementById("roll-gallery");
-  var dots = dlg.querySelectorAll("#roll-dots i");
-  var current = null; // { item, variant }
+  var dots = document.getElementById("roll-dots");
+  var current = null;
 
-  gallery.addEventListener("scroll", function () {
-    var i = Math.round(gallery.scrollLeft / gallery.clientWidth);
-    dots.forEach(function (d, n) { d.classList.toggle("is-on", n === i); });
-  }, { passive: true });
+  function galleryIndex() {
+    if (!current || !gallery.clientWidth) return 0;
+    return Math.max(0, Math.min(current.count - 1, Math.round(gallery.scrollLeft / gallery.clientWidth)));
+  }
 
-  function open(ci, ii) {
-    var item = MENU[GROUP][ci].items[ii];
-    var variant = RumaUI.getVariants(item)[0];
-    current = { item: item, variant: variant };
+  function syncDots() {
+    var active = galleryIndex();
+    dots.querySelectorAll("button").forEach(function (button, i) {
+      button.classList.toggle("is-on", i === active);
+      if (i === active) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+    });
+  }
+
+  function show(i) {
+    if (!current || current.count < 2) return;
+    var next = Math.max(0, Math.min(current.count - 1, i));
+    gallery.scrollTo({
+      left: gallery.clientWidth * next,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  }
+
+  gallery.addEventListener("scroll", syncDots, { passive: true });
+  gallery.addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    show(galleryIndex() + (e.key === "ArrowRight" ? 1 : -1));
+  });
+  dots.addEventListener("click", function (e) {
+    var button = e.target.closest("button[data-index]");
+    if (button) show(parseInt(button.dataset.index, 10));
+  });
+
+  function open(group, ci, ii) {
+    var cat = MENU[group] && MENU[group][ci];
+    var item = cat && cat.items[ii];
+    if (!item || !item.photo) return;
+    var variants = RumaUI.getVariants(item) || [];
+    var variant = variants[0];
+    current = { group: group, ci: ci, ii: ii, item: item, variants: variants, variant: variant, count: photoCount(item) };
 
     document.getElementById("roll-title").textContent = item.name;
-    document.getElementById("roll-price").textContent = money(variant.price);
-    document.getElementById("roll-comp").textContent = item.desc; // то же описание, что на карточке
-    gallery.innerHTML =
-      '<img src="' + photo(item) + '" alt="' + esc(item.name) + '" width="1000" height="1250">' +
-      '<img src="' + photo(item, true) + '" alt="' + esc(item.name) + ' — крупным планом" width="1000" height="1250">';
+    document.getElementById("roll-price").textContent = (item.note ? item.note + " · " : "") +
+      (variants.length > 1 ? RumaUI.priceLabel(item) : variant ? money(variant.price) : item.price + " ₽");
+    var comp = document.getElementById("roll-comp");
+    var compLabel = dlg.querySelector(".roll-comp__label");
+    comp.hidden = !item.desc;
+    compLabel.hidden = !item.desc;
+    comp.textContent = item.desc || "";
+
+    var images = [];
+    for (var i = 0; i < current.count; i++) {
+      images.push('<img src="' + photo(group, item, i === 1) + '" alt="' + esc(item.name) +
+        (i === 1 ? " — второй ракурс" : "") + '" width="1200" height="1200" decoding="async" draggable="false">');
+    }
+    gallery.innerHTML = images.join("");
+    gallery.setAttribute("aria-label", "Фотографии: " + item.name);
     gallery.scrollLeft = 0;
-    dots.forEach(function (d, n) { d.classList.toggle("is-on", n === 0); });
-    document.getElementById("roll-add").textContent = "Добавить в заказ · " + money(variant.price);
+    dots.innerHTML = current.count > 1 ? images.map(function (_, i) {
+      return '<button type="button" data-index="' + i + '" aria-label="Фотография ' + (i + 1) + " из " + current.count + '"></button>';
+    }).join("") : "";
+    dots.hidden = current.count < 2;
+    syncDots();
+
+    document.getElementById("roll-add").textContent = variants.length > 1
+      ? "Выбрать объём"
+      : variant ? "Добавить в заказ · " + money(variant.price) : "Добавить в заказ";
+    document.getElementById("roll-add").disabled = !variant;
     RumaCart.openOverlay(dlg);
   }
 
   document.getElementById("roll-add").addEventListener("click", function () {
-    if (!current) return;
+    if (!current || !current.variant) return;
+    if (current.variants.length > 1) {
+      var selected = current;
+      RumaCart.closeAll();
+      var add = document.querySelector('.item__add[data-group="' + selected.group + '"][data-ci="' + selected.ci + '"][data-ii="' + selected.ii + '"]');
+      if (add) add.click();
+      return;
+    }
     RumaCart.add(current.item, current.variant.label, current.variant.price).then(RumaCart.closeAll);
   });
 
@@ -118,12 +180,12 @@ window.RumaRolls = (function () {
   });
 
   document.addEventListener("click", function (e) {
-    var btn = e.target.closest(".roll-card__open");
-    if (btn) open(parseInt(btn.dataset.ci, 10), parseInt(btn.dataset.ii, 10));
+    var btn = e.target.closest(".roll-card__open, .item__photo");
+    if (btn) open(btn.dataset.group, parseInt(btn.dataset.ci, 10), parseInt(btn.dataset.ii, 10));
   });
 
   document.querySelectorAll("[data-rolls]").forEach(mount);
-  RumaCart.refresh(); // счётчики на кнопках «+» для уже выбранных роллов
+  RumaCart.refresh();
 
   return { mount: mount };
 })();

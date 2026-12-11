@@ -37,6 +37,40 @@ const base = "https://ruma-test.invalid/ruma-site/";
     await page.locator(".roll-card__open").first().click();
     await page.locator("#roll-gallery img").last().waitFor();
     assert.equal(requests.some(url => url.includes("-detail.webp")), true);
-    console.log("PASS local fonts, click-to-load map, responsive cards and on-demand gallery");
+    await page.keyboard.press("Escape");
+
+    await page.goto(base + "menu.html");
+    const espresso = page.locator('.item__photo[data-group="drinks"][data-ci="0"][data-ii="2"]');
+    await espresso.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('.item__photo[data-group="drinks"][data-ci="0"][data-ii="2"] img').naturalWidth > 0);
+    assert.match(await espresso.locator("img").evaluate(img => img.currentSrc), /-(320|640)\.webp$/);
+    assert.equal(requests.some(url => /\/img\/drinks\/espresso(?:-detail)?\.webp(?:\?|$)/.test(url)), false, 'full-size drink photos load on demand');
+    await espresso.click();
+    await page.locator("#roll-gallery img").last().waitFor();
+    assert.equal(requests.some(url => /\/img\/drinks\/espresso\.webp(?:\?|$)/.test(url)), true);
+    assert.equal(requests.some(url => /\/img\/drinks\/espresso-detail\.webp(?:\?|$)/.test(url)), true);
+
+    const box = await page.locator("#roll-gallery").boundingBox();
+    assert.ok(box, 'gallery is visible for touch gestures');
+    const cdp = await context.newCDPSession(page);
+    const y = box.y + box.height / 2;
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: box.x + box.width * 0.8, y }] });
+    for (let i = 1; i <= 6; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: box.x + box.width * (0.8 - i * 0.1), y }] });
+      await page.waitForTimeout(20);
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await page.waitForFunction(() => {
+      const gallery = document.getElementById("roll-gallery");
+      return gallery.scrollLeft >= gallery.clientWidth - 2;
+    });
+    await page.keyboard.press("Escape");
+
+    await page.locator('.item__photo[data-group="drinks"][data-ci="2"][data-ii="1"]').click();
+    await page.locator("#roll-gallery img").waitFor();
+    assert.equal(await page.locator("#roll-gallery img").count(), 1);
+    assert.equal(await page.locator("#roll-dots").isVisible(), false);
+    assert.equal(requests.some(url => url.includes("/img/drinks/raf-urbech-detail.webp")), false);
+    console.log("PASS local fonts, click-to-load map, responsive thumbnails, swipe and on-demand galleries");
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

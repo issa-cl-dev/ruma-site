@@ -347,6 +347,24 @@ fieldset { border: 0; min-width: 0; }
 .page-menu .item { grid-template-columns: minmax(0, 1fr) auto auto; }
 
 .item__main { min-width: 0; overflow-wrap: anywhere; }
+.item--has-photo { padding-top: 14px; padding-bottom: 14px; }
+.item__main--photo { --item-photo-size: 72px; display: grid; grid-template-columns: var(--item-photo-size) minmax(0, 1fr); align-items: center; gap: 14px; }
+.item__copy { min-width: 0; }
+.item__photo {
+  position: relative; display: block; width: var(--item-photo-size); height: var(--item-photo-size);
+  padding: 0; border: 0; border-radius: 12px; background: var(--terra-tint); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.item__photo img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.item__photo-count {
+  position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center;
+  width: 22px; height: 22px; border: 2px solid var(--bg-alt); border-radius: 50%;
+  background: var(--ink); color: var(--cream); font-size: 0.6875rem; font-weight: 700;
+  font-variant-numeric: tabular-nums; transition: background-color 0.2s;
+}
+.page-menu .item__photo-count { border-color: var(--bg); }
+.item__photo:hover .item__photo-count { background: var(--terra); }
+.item__photo:focus-visible { outline: 2px solid var(--terra); outline-offset: 3px; }
 
 .item__num { font-size: 0.8125rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 /* позиции меню — простой гротеск (Manrope): названия и состав читаются быстро, без тонких засечек */
@@ -775,11 +793,21 @@ fieldset { border: 0; min-width: 0; }
   display: flex; margin-top: 16px; overflow-x: auto; overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 16px; background: var(--terra-tint);
 }
+.gallery:focus-visible { outline: 2px solid var(--terra); outline-offset: 3px; }
 .gallery::-webkit-scrollbar { display: none; }
-.gallery img { flex: 0 0 100%; width: 100%; aspect-ratio: 1 / 1; max-height: 40vh; max-height: 40dvh; object-fit: cover; scroll-snap-align: center; } /* фото не вытесняет состав за границу экрана */
-.gallery__dots { display: flex; justify-content: center; gap: 8px; margin: 12px 0 8px; }
-.gallery__dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: background-color 0.3s, transform 0.3s; }
-.gallery__dots i.is-on { background: var(--terra); transform: scale(1.2); }
+.gallery img {
+  flex: 0 0 100%; width: 100%; aspect-ratio: 1 / 1; max-height: 40vh; max-height: 40dvh;
+  object-fit: cover; scroll-snap-align: center; user-select: none; -webkit-user-drag: none;
+} /* фото не вытесняет состав за границу экрана */
+.gallery__dots { display: flex; justify-content: center; gap: 2px; min-height: 32px; margin: 4px 0; }
+.gallery__dots[hidden] { display: none; }
+.gallery__dots button { position: relative; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.gallery__dots button::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--line); transform: translate(-50%, -50%); transition: background-color 0.3s, transform 0.3s;
+}
+.gallery__dots button.is-on::before { background: var(--terra); transform: translate(-50%, -50%) scale(1.2); }
+.gallery__dots button:focus-visible { outline: 2px solid var(--terra); outline-offset: -2px; }
 .roll-comp__label { margin-top: 12px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
 .roll-comp { margin-top: 6px; font-size: 1rem; line-height: 1.65; color: var(--ink-menu); }
 button.order-submit { width: 100%; border: 0; font-family: inherit; cursor: pointer; }
@@ -916,6 +944,9 @@ button.order-submit { width: 100%; border: 0; font-family: inherit; cursor: poin
   .tab { flex: 1 1 0; padding: 12px 8px; font-size: 0.9rem; text-align: center; }
   .items { grid-template-columns: 1fr; }
   .item { grid-template-columns: 24px minmax(0, 1fr) auto auto; gap: 0 12px; padding: 18px 0; }
+  .item--has-photo { padding-top: 12px; padding-bottom: 12px; }
+  .item__main--photo { --item-photo-size: 64px; gap: 12px; }
+  .item__photo-count { width: 20px; height: 20px; }
   .page-menu .item { grid-template-columns: minmax(0, 1fr) auto auto; }
   .menu__foot { flex-direction: column; align-items: stretch; text-align: center; }
   .menu__swipe { display: block; }

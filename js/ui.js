@@ -50,12 +50,23 @@ window.RumaUI = (function () {
     var sub = [item.note, item.desc].filter(Boolean).join(" · ");
     if (!sub && opts.category) sub = cat.title + (cat.note ? " · " + cat.note : "");
     var canOrder = !!getVariants(item);
-    return '<li class="item">' +
+    var attrs = 'data-group="' + groupKey + '" data-ci="' + ci + '" data-ii="' + ii + '"';
+    var photo = item.photo
+      ? '<button class="item__photo" type="button" ' + attrs + ' aria-haspopup="dialog" ' +
+        'aria-label="Посмотреть фото: ' + esc(item.name) + (item.photoCount === 1 ? ", 1 фотография" : ", 2 фотографии") + '">' +
+        '<img src="img/' + groupKey + "/" + item.photo + '-320.webp" ' +
+        'srcset="img/' + groupKey + "/" + item.photo + '-320.webp 320w, img/' + groupKey + "/" + item.photo + '-640.webp 640w" ' +
+        'sizes="(max-width: 760px) 64px, 72px" alt="" width="320" height="320" loading="lazy" decoding="async">' +
+        (item.photoCount === 1 ? "" : '<span class="item__photo-count" aria-hidden="true">2</span>') +
+      "</button>"
+      : "";
+    var copy = '<h4 class="item__name">' + esc(item.name) +
+      (item.badge ? ' <span class="badge">' + esc(item.badge) + "</span>" : "") + "</h4>" +
+      (sub ? '<p class="item__desc">' + esc(sub) + "</p>" : "");
+    return '<li class="item' + (item.photo ? " item--has-photo" : "") + '">' +
       (opts.number ? '<span class="item__num" aria-hidden="true">' + opts.number + "</span>" : "") +
-      '<div class="item__main">' +
-        '<h4 class="item__name">' + esc(item.name) +
-          (item.badge ? ' <span class="badge">' + esc(item.badge) + "</span>" : "") + "</h4>" +
-        (sub ? '<p class="item__desc">' + esc(sub) + "</p>" : "") +
+      '<div class="item__main' + (item.photo ? " item__main--photo" : "") + '">' +
+        (item.photo ? photo + '<div class="item__copy">' + copy + "</div>" : copy) +
       "</div>" +
       '<span class="item__price">' + esc(priceLabel(item)) + "</span>" +
       (canOrder
