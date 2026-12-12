@@ -40,9 +40,9 @@ const base = "https://ruma-test.invalid/ruma-site/";
     await page.keyboard.press("Escape");
 
     await page.goto(base + "menu.html");
-    const espresso = page.locator('.item__photo[data-group="drinks"][data-ci="0"][data-ii="2"]');
+    const espresso = page.locator('.item__open[data-group="drinks"][data-ci="0"][data-ii="2"]');
     await espresso.scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => document.querySelector('.item__photo[data-group="drinks"][data-ci="0"][data-ii="2"] img').naturalWidth > 0);
+    await page.waitForFunction(() => document.querySelector('.item__open[data-group="drinks"][data-ci="0"][data-ii="2"] img').naturalWidth > 0);
     assert.match(await espresso.locator("img").evaluate(img => img.currentSrc), /-(320|640)\.webp$/);
     assert.equal(requests.some(url => /\/img\/drinks\/espresso(?:-detail)?\.webp(?:\?|$)/.test(url)), false, 'full-size drink photos load on demand');
     await espresso.click();
@@ -66,7 +66,7 @@ const base = "https://ruma-test.invalid/ruma-site/";
     });
     await page.keyboard.press("Escape");
 
-    await page.locator('.item__photo[data-group="drinks"][data-ci="2"][data-ii="1"]').click();
+    await page.locator('.item__open[data-group="drinks"][data-ci="2"][data-ii="1"]').click();
     await page.locator("#roll-gallery img").waitFor();
     assert.equal(await page.locator("#roll-gallery img").count(), 1);
     assert.equal(await page.locator("#roll-dots").isVisible(), false);

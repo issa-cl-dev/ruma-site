@@ -180,8 +180,16 @@ window.RumaRolls = (function () {
   });
 
   document.addEventListener("click", function (e) {
-    var btn = e.target.closest(".roll-card__open, .item__photo");
+    var btn = e.target.closest(".roll-card__open, .item__open");
     if (btn) open(btn.dataset.group, parseInt(btn.dataset.ci, 10), parseInt(btn.dataset.ii, 10));
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var btn = e.target.closest(".item__open");
+    if (!btn) return;
+    e.preventDefault();
+    open(btn.dataset.group, parseInt(btn.dataset.ci, 10), parseInt(btn.dataset.ii, 10));
   });
 
   document.querySelectorAll("[data-rolls]").forEach(mount);

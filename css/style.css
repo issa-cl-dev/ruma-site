@@ -350,10 +350,10 @@ fieldset { border: 0; min-width: 0; }
 .item--has-photo { padding-top: 14px; padding-bottom: 14px; }
 .item__main--photo { --item-photo-size: 72px; display: grid; grid-template-columns: var(--item-photo-size) minmax(0, 1fr); align-items: center; gap: 14px; }
 .item__copy { min-width: 0; }
+.item__open { border-radius: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .item__photo {
   position: relative; display: block; width: var(--item-photo-size); height: var(--item-photo-size);
-  padding: 0; border: 0; border-radius: 12px; background: var(--terra-tint); cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+  padding: 0; border: 0; border-radius: 12px; background: var(--terra-tint);
 }
 .item__photo img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .item__photo-count {
@@ -363,8 +363,8 @@ fieldset { border: 0; min-width: 0; }
   font-variant-numeric: tabular-nums; transition: background-color 0.2s;
 }
 .page-menu .item__photo-count { border-color: var(--bg); }
-.item__photo:hover .item__photo-count { background: var(--terra); }
-.item__photo:focus-visible { outline: 2px solid var(--terra); outline-offset: 3px; }
+.item__open:hover .item__photo-count { background: var(--terra); }
+.item__open:focus-visible { outline: 2px solid var(--terra); outline-offset: 3px; }
 
 .item__num { font-size: 0.8125rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 /* позиции меню — простой гротеск (Manrope): названия и состав читаются быстро, без тонких засечек */

@@ -40,8 +40,9 @@ const base = "https://ruma-test.invalid/ruma-site/";
     assert.equal(await shownPrice("V60"), "220 ₽");
 
     const expectedPhotos = await page.evaluate(() => Object.fromEntries(Object.entries(MENU).map(([key, cats]) => [key, cats.reduce((n, c) => n + c.items.filter(item => item.photo).length, 0)])));
+    assert.equal(expectedPhotos.drinks, 12);
     assert.equal(await page.locator("#menu-panel .item__photo").count(), expectedPhotos.drinks);
-    assert.equal(await row("Фильтр").locator(".item__photo, .item__main--photo").count(), 0, 'positions without photos keep the plain row');
+    assert.equal(await row("Фильтр").locator(".item__photo, .item__main--photo, .item__open").count(), 0, 'positions without photos keep the plain row');
     const assets = await page.evaluate(() => Object.entries(MENU).flatMap(([group, cats]) =>
       cats.flatMap(cat => cat.items.filter(item => item.photo).map(item => ({
         group, photo: item.photo, count: item.photoCount || 2,
@@ -53,7 +54,7 @@ const base = "https://ruma-test.invalid/ruma-site/";
       }
     }
 
-    await row("Эспрессо").locator(".item__photo").click();
+    await row("Эспрессо").locator(".item__open").click();
     assert.equal(await page.locator("#roll-title").textContent(), "Эспрессо");
     assert.equal(await page.locator("#roll-gallery img").count(), 2);
     assert.equal(await page.locator("#roll-dots button").count(), 2);
@@ -64,8 +65,11 @@ const base = "https://ruma-test.invalid/ruma-site/";
     await page.locator('#roll-dots button[data-index="0"]').click();
     await page.waitForFunction(() => document.querySelector('#roll-dots button[aria-current="true"]')?.dataset.index === '0');
     await page.keyboard.press("Escape");
+    await row("Эспрессо").locator(".item__open").press("Enter");
+    assert.equal(await page.locator("#roll-title").textContent(), "Эспрессо");
+    await page.keyboard.press("Escape");
 
-    await row("Урбеч").locator(".item__photo").click();
+    await row("Урбеч").locator(".item__open").press("Space");
     assert.equal(await page.locator("#roll-gallery img").count(), 1);
     assert.equal(await page.locator("#roll-dots").isVisible(), false);
     assert.equal(await page.locator("#roll-dots button").count(), 0);
@@ -82,10 +86,14 @@ const base = "https://ruma-test.invalid/ruma-site/";
 
     await choose("food");
     assert.equal(await page.locator("#menu-panel .item").count(), expectedCounts.food);
+    assert.equal(expectedPhotos.food, 18);
     assert.equal(await page.locator("#menu-panel .item__photo").count(), expectedPhotos.food);
+    assert.equal(await row("Паста с курицей").locator(".item__photo, .item__main--photo, .item__open").count(), 0, 'chicken pasta stays a plain row without the wrong photo');
     await page.getByRole("button", { name: "Добавить в заказ: Бургер", exact: true }).click();
     await page.waitForFunction(() => RumaCart.count() === 2);
-    await row("Дагестанский завтрак хит").locator(".item__photo").click();
+    const breakfast = row("Дагестанский завтрак хит");
+    assert.equal(await breakfast.locator(".item__desc").count(), 0, 'description stays inside the photo dialog');
+    await breakfast.locator(".item__open").click();
     assert.equal(await page.locator("#roll-gallery img").count(), 2);
     assert.match(await page.locator("#roll-comp").textContent(), /картошка жареная/);
     await page.locator("#roll-add").click();
@@ -135,7 +143,7 @@ const base = "https://ruma-test.invalid/ruma-site/";
     assert.equal(await page.locator("#menu-panel .roll-card").count(), 4);
     await choose("drinks");
     assert.equal(await page.locator("#menu-panel .item__photo").count(), 1, 'featured raf has a photo on the homepage');
-    await page.locator("#menu-panel .item__photo").click();
+    await page.locator("#menu-panel .item__open").click();
     assert.equal(await page.locator("#roll-title").textContent(), "Урбеч");
     assert.equal(await page.locator("#roll-gallery img").count(), 1);
     await page.keyboard.press("Escape");

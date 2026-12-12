@@ -187,7 +187,7 @@ const MENU = {
         { id: "food-013", name: "Суп том ям", desc: "мидии, креветки, сёмга, рис", price: "590", featured: 4, badge: "хит" },
         { id: "food-014", name: "Суп-крем грибной", desc: "шампиньоны, сухари, кинза, укроп", price: "350", photo: "mushroom-soup" },
         { id: "food-015", name: "Суп-крем чечевичный", price: "330" },
-        { id: "food-016", name: "Паста с курицей", price: "440", photo: "chicken-pasta" },
+        { id: "food-016", name: "Паста с курицей", price: "440" },
       ],
     },
     {
